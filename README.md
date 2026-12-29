@@ -26,9 +26,14 @@ Customer Message → AI Agent → Information Retrieval / Escalation → Custome
 
 ## Screenshots
 
-![ShopAssist Workflow](assets/shopassist-workflow.png)
+### Workflow Architecture
+![ShopAssist Workflow](assets/ShopAssist%20Workflow.png)
 
-![ShopAssist Testing](assets/shopassist-testing.png)
+### Customer Interaction
+![ShopAssist Testing](assets/ShopAssist%20Testing.png)
+
+### Escalation Tracking
+![ShopAssist Escalation](assets/shopassist-escalation.png)
 
 ## Testing
 
