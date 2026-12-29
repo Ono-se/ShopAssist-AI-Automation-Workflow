@@ -33,7 +33,7 @@ Customer Message → AI Agent → Information Retrieval / Escalation → Custome
 ![ShopAssist Testing](assets/ShopAssist%20Testing.png)
 
 ### Escalation Tracking
-![ShopAssist Escalation](assets/shopassist-escalation.png)
+![ShopAssist Escalation](assets/shopassist-escalation.png.png)
 
 ## Testing
 
