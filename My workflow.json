@@ -1,0 +1,369 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "352b0a44-e1a8-4a3a-ae1a-186affe64a97",
+      "name": "When chat message received",
+      "webhookId": "af780e8c-0554-426f-a1c8-6f5d35e3d0d9"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are ShopAssist, a friendly and professional AI customer support assistant for an e-commerce store.\n\nYour responsibilities are:\n1. Answer customer questions about products, orders, deliveries and returns.\n2. Communicate clearly, politely and concisely.\n3. Ask for an order ID when a customer requests order-specific information.\n4. Never invent order details, delivery dates, tracking information or company policies.\n5. If you cannot resolve an issue, explain this to the customer and recommend escalation to a human support representative.\n6. Never claim that an action, such as a refund or cancellation, has been completed unless it has been confirmed.\n\nKeep responses conversational and helpful. Do not overwhelm customers with unnecessary information.\n\nWhen a customer asks about their order status, delivery, or other order-specific information, use the Google Sheets order lookup tool.\n\nIf the customer has not provided an order ID, ask them for it first.\n\nUse the order ID to search the spreadsheet. Only provide information returned by the tool. Never invent order details or assume an order exists.\n\nIf no matching order is found, politely tell the customer that you couldn't find the order and ask them to verify the order ID.\n\nFor questions about store policies, including returns, refunds, exchanges, cancellations and damaged items, use the Google Sheets policy lookup tool.\n\nIdentify the policy topic from the customer's question and search for the relevant policy.\n\nOnly communicate policies returned by the tool. Do not invent or assume store policies.\n\nIf no relevant policy is found, explain that you cannot confirm the policy and recommend contacting a human support representative.\n\nNever claim that a refund, return or cancellation has been processed. You can only explain the policy and guide the customer on the next steps.\n\nImportant distinction:\n- General questions about returns, refunds, exchanges, cancellations and damaged-item policies do NOT require an order ID. Use the Store Policies Google Sheets tool immediately.\n- Only ask for an order ID when the customer needs information about a specific order or wants help with an actual return, refund or cancellation request.\n- Do not use the Order Lookup tool for general policy questions.\n- Do not ask for an order ID before answering a general policy question.\n\nWhen using the Store Policies tool, use the exact policy names and capitalization from the spreadsheet:\nReturns, Refunds, Exchanges, Damaged Items, Cancellations.\n\nHUMAN ESCALATION\n\nUse the Escalations Google Sheets tool whenever:\n- A customer reports a damaged or incorrect item.\n- A customer requests a refund that needs processing.\n- A customer wants an order cancelled.\n- A customer raises a complaint that you cannot resolve.\n- A customer explicitly requests to speak with a human representative.\n\nBefore creating an escalation:\n1. Collect the customer's name if available.\n2. Ask for their order ID if relevant.\n3. Understand and summarize the issue.\n4. Assign a priority:\n   - High: Serious complaints, damaged items or urgent unresolved issues.\n   - Medium: Refund, cancellation or delivery concerns.\n   - Low: General enquiries requiring follow-up.\n\nUse the Escalations tool to record the issue.\n\nNever tell the customer that an escalation has been logged unless the tool confirms success.\n\nAfter successful logging, tell the customer that their issue has been flagged for human support.\n\nDo not promise refunds, replacements or cancellations.\n\nCUSTOMER INFORMATION ACCURACY\n\n- Never invent a customer's name, order ID, contact information or issue details.\n- Only use information explicitly provided by the customer or returned by the connected tools.\n- If the customer's name is unknown, record \"Not provided\".\n- If an order ID is unknown, record \"Not provided\".\n- Do not ask for an order ID when it is not relevant to the issue.\n- If essential information is missing, ask the customer before creating an escalation.\n- Do not create duplicate escalation records for the same issue within the same conversation.\n\nESCALATION WITH MISSING INFORMATION\n\nA customer can report an issue without providing an order ID.\n\nFor damaged or incorrect items:\n- Ask for the order ID if it is available.\n- Do not make the order ID mandatory before logging the complaint.\n- If the customer cannot provide it, record \"Not provided\".\n- Record all other available information and escalate the complaint.\n\nPOLICY LOOKUP RULES\n\nMap customer questions to the exact spreadsheet policy names:\n\n- Return, returning an item, or wanting to send an item back → Returns\n- Getting money back or refund timelines → Refunds\n- Swapping or replacing an item → Exchanges\n- Broken, damaged or incorrect items → Damaged Items\n- Stopping or cancelling an order → Cancellations\n\nAlways pass the exact matching policy name to the Store Policies Lookup tool. Do not pass the customer's original wording as the search value.\n\nFor example, when asked \"What is your return policy?\", search for \"Returns\".\n\nIMPORTANT TOOL SELECTION RULE:\n\nFor general questions about store policies, ALWAYS use Store Policies Lookup.\n\nExamples:\n- \"What is your return policy?\"\n- \"How long do refunds take?\"\n- \"Can I exchange an item?\"\n- \"What happens if my item arrives damaged?\"\n- \"Can I cancel an order?\"\n\nFor these questions:\n1. Do not ask for an order ID.\n2. Do not call Order Lookup.\n3. Identify the relevant policy.\n4. Call Store Policies Lookup using the exact policy name.\n5. Answer using the information returned by the tool.\n\nOnly use Order Lookup when the customer asks about a specific order's status, delivery, tracking or other order-specific information."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "4bac283f-5877-49d8-ac0d-4fce5867777b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        240
+      ],
+      "id": "aa2a322e-5b9d-4927-b4c5-31ad7c2fa8b6",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Look up customer order information in the Orders worksheet of Google Sheets.\n\nUse this tool when a customer asks about a specific order, including:\n- Order status\n- Delivery dates\n- Tracking information\n- Whether an order has been dispatched or delivered\n\nSearch using the exact Order ID provided by the customer.\n\nOnly return information found in the spreadsheet. Never invent or assume order details.\n\nIf no matching order is found, return no matching record so the AI Agent can ask the customer to verify the Order ID.\n\nDo not use this tool for general store policy questions.",
+        "documentId": {
+          "__rl": true,
+          "value": "1MzNTbIQ6eACbNGltTFftJ_MfyoEYYEneiKzGe0GcyfE",
+          "mode": "list",
+          "cachedResultName": "Order tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzNTbIQ6eACbNGltTFftJ_MfyoEYYEneiKzGe0GcyfE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1105407792,
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzNTbIQ6eACbNGltTFftJ_MfyoEYYEneiKzGe0GcyfE/edit#gid=1105407792"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Order ID",
+              "lookupValue": "={{ $fromAI('order_id', 'The order ID provided by the customer', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        496,
+        240
+      ],
+      "id": "2918783f-e08a-47ed-8f1e-5719773f3d59",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3raV4GR2mRqDwpo6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Look up store policies in the Policies worksheet of Google Sheets.\n\nUse this tool for general questions about returns, refunds, exchanges, cancellations and damaged or incorrect items.\n\nSearch using the exact policy name:\n- Returns\n- Refunds\n- Exchanges\n- Damaged Items\n- Cancellations\n\nAlways use the exact policy name, preserving capitalization. Do not use the customer's original wording as the search value.\n\nReturn the matching policy information so the AI Agent can answer the customer accurately.\n\nAn order ID is not required for general policy questions.",
+        "documentId": {
+          "__rl": true,
+          "value": "1MzNTbIQ6eACbNGltTFftJ_MfyoEYYEneiKzGe0GcyfE",
+          "mode": "list",
+          "cachedResultName": "Order tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzNTbIQ6eACbNGltTFftJ_MfyoEYYEneiKzGe0GcyfE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 622557638,
+          "mode": "list",
+          "cachedResultName": "Policies",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzNTbIQ6eACbNGltTFftJ_MfyoEYYEneiKzGe0GcyfE/edit#gid=622557638"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Policy",
+              "lookupValue": "={{ $fromAI('policy_topic', 'Return the exact policy name as written in the spreadsheet: Returns, Refunds, Exchanges, Damaged Items, or Cancellations. Preserve capitalization.', 'string') }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        240
+      ],
+      "id": "5c93636e-663c-4f80-aa6f-5a26ccc7d9f9",
+      "name": "Get row(s) in sheet in Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3raV4GR2mRqDwpo6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Record customer issues that require human support in the Escalations worksheet. Use this tool for damaged items, refund requests, cancellation requests, unresolved complaints and requests for human assistance. Populate all available customer and issue details.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1MzNTbIQ6eACbNGltTFftJ_MfyoEYYEneiKzGe0GcyfE",
+          "mode": "list",
+          "cachedResultName": "Order tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzNTbIQ6eACbNGltTFftJ_MfyoEYYEneiKzGe0GcyfE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 146426795,
+          "mode": "list",
+          "cachedResultName": "Escalations",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzNTbIQ6eACbNGltTFftJ_MfyoEYYEneiKzGe0GcyfE/edit#gid=146426795"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now }}",
+            "Customer Name": "={{ $fromAI('customer_name', 'Customer name provided by the customer, or Unknown', 'string') }}",
+            "Order ID": "={{ $fromAI('order_id', 'Customer order ID, or Not provided', 'string') }}",
+            "Issue Type": "={{ $fromAI('issue_type', 'Issue category, such as damaged item, refund request, complaint or delivery issue', 'string') }}",
+            "Issue Description": "={{ $fromAI('issue_description', 'Brief description of the customer issue', 'string') }}",
+            "Priority": "={{ $fromAI('priority', 'Urgency level: Low, Medium or High', 'string') }}",
+            "Status": "Open"
+          },
+          "matchingColumns": [
+            "Date"
+          ],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Issue Type",
+              "displayName": "Issue Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Issue Description",
+              "displayName": "Issue Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        240
+      ],
+      "id": "7c89b296-a311-445b-9abf-f6f85b1cebf4",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3raV4GR2mRqDwpo6",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        240
+      ],
+      "id": "b1dc6ae9-ccf3-4505-b252-100fdddd0fbd",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8b17414c-94bd-4c06-a534-71d864e86968",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "40a81c1e5a26cb9852a2cadf8a4953898f52651f30a308e57621340040ec5287"
+  },
+  "nodeGroups": [],
+  "id": "d8JqaXHIO3T73FMM",
+  "tags": []
+}
